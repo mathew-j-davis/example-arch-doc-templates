@@ -162,6 +162,9 @@ Edit `example-concept-pack.md`:
 slide-type:: title-slide
 title:: Your Presentation
 subtitle:: Your Subtitle
+author:: Your Name
+date:: 2024-11-27
+data-classification:: Official
 
 ---
 
@@ -185,6 +188,21 @@ image:: output/architecture.png
 - `title-slide` - Title/cover slide
 - `content-slide` - Text content with bullets
 - `image-slide` - Full-size image with title
+
+### Title slide metadata fields:
+- `title::` - Main presentation title
+- `subtitle::` - Subtitle or description
+- `author::` - Author name
+- `date::` - Presentation date
+- `data-classification::` - Data classification marking
+
+**Data classification values:**
+- `Official` - Standard government business information
+- `Official: Sensitive` - Sensitive government information
+- `Protected` - Personal privacy or commercial information
+- `Secret` - National security classified information
+
+The data-classification field appears in the bottom right corner of the title slide in small gray text.
 
 ## BoxWatcher Commands
 

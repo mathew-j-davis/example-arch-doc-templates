@@ -6,6 +6,7 @@ description:: Automated generation from YAML + Markdown
 author:: Concept Pack System
 version:: 1.0
 date:: 2024-11-25
+data-classification:: Official
 
 ---
 
