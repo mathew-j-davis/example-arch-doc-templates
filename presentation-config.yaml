@@ -2,6 +2,11 @@
 
 template: "powerpoint-template/clean_template.pptx"
 
+# Microsoft sensitivity label classification
+# Used by add_sensitivity_label.py to add MSIP metadata
+# Options: unofficial, official, official-sensitive
+data-classification: official
+
 # Map slide types to slide numbers in template
 # (Same as concept_pack/template-config-v4.yaml since template is identical)
 slide_types:
