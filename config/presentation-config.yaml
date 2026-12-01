@@ -1,6 +1,8 @@
 # Presentation Configuration for Example Concept Pack
 
-template: "powerpoint-template/clean_template.pptx"
+# Template path relative to project root
+# Note: Python script runs from content/ directory, so use ../
+template: "../powerpoint-template/clean_template.pptx"
 
 # Microsoft sensitivity label classification
 # Used by add_sensitivity_label.py to add MSIP metadata
