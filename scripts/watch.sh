@@ -4,9 +4,10 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Load tool paths from config
-source "$SCRIPT_DIR/load-tool-paths.sh"
+source "$PROJECT_ROOT/lib/load-tool-paths.sh"
 
 echo "🔍 Starting watch mode..."
 echo ""
@@ -16,7 +17,7 @@ echo ""
 # Check if BoxWatcher is available
 if [ ! -f "$BOXWATCHER_PATH/watch-and-serve.sh" ]; then
     echo "❌ BoxWatcher not found at $BOXWATCHER_PATH"
-    echo "   Update diagram-tools.config.yaml with correct path"
+    echo "   Update config/diagram-tools.config.yaml with correct path"
     exit 1
 fi
 
@@ -33,6 +34,6 @@ if ! command -v live-server &> /dev/null; then
     exit 1
 fi
 
-# Run BoxWatcher's watch-and-serve from this project directory
-cd "$SCRIPT_DIR"
+# Run BoxWatcher's watch-and-serve from project root directory
+cd "$PROJECT_ROOT"
 exec "$BOXWATCHER_PATH/watch-and-serve.sh"

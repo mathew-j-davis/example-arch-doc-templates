@@ -2,16 +2,17 @@
 # Load tool paths from diagram-tools.config.yaml
 # Source this file in other scripts to get tool paths
 
-# Find the config file (should be in project root)
+# Find the config file (in config/ directory)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="$SCRIPT_DIR/diagram-tools.config.yaml"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+CONFIG_FILE="$PROJECT_ROOT/config/diagram-tools.config.yaml"
 
 if [ ! -f "$CONFIG_FILE" ]; then
     echo "⚠️  Config file not found: $CONFIG_FILE" >&2
     echo "   Using default paths..." >&2
-    export BOXESANDARROWS_PATH="$SCRIPT_DIR/../boxesandarrows"
-    export CONCEPT_PACK_PATH="$SCRIPT_DIR/../concept_pack"
-    export BOXWATCHER_PATH="$SCRIPT_DIR/../boxwatcher"
+    export BOXESANDARROWS_PATH="$PROJECT_ROOT/../boxesandarrows"
+    export CONCEPT_PACK_PATH="$PROJECT_ROOT/../concept_pack"
+    export BOXWATCHER_PATH="$PROJECT_ROOT/../boxwatcher"
     return 0
 fi
 
@@ -31,10 +32,10 @@ BOXESANDARROWS_PATH="${BOXESANDARROWS_PATH:-../boxesandarrows}"
 CONCEPT_PACK_PATH="${CONCEPT_PACK_PATH:-../concept_pack}"
 BOXWATCHER_PATH="${BOXWATCHER_PATH:-../boxwatcher}"
 
-# Convert to absolute paths
-BOXESANDARROWS_PATH="$(cd "$SCRIPT_DIR" && cd "$BOXESANDARROWS_PATH" 2>/dev/null && pwd)" || BOXESANDARROWS_PATH="$SCRIPT_DIR/$BOXESANDARROWS_PATH"
-CONCEPT_PACK_PATH="$(cd "$SCRIPT_DIR" && cd "$CONCEPT_PACK_PATH" 2>/dev/null && pwd)" || CONCEPT_PACK_PATH="$SCRIPT_DIR/$CONCEPT_PACK_PATH"
-BOXWATCHER_PATH="$(cd "$SCRIPT_DIR" && cd "$BOXWATCHER_PATH" 2>/dev/null && pwd)" || BOXWATCHER_PATH="$SCRIPT_DIR/$BOXWATCHER_PATH"
+# Convert to absolute paths (relative paths are from PROJECT_ROOT)
+BOXESANDARROWS_PATH="$(cd "$PROJECT_ROOT" && cd "$BOXESANDARROWS_PATH" 2>/dev/null && pwd)" || BOXESANDARROWS_PATH="$PROJECT_ROOT/$BOXESANDARROWS_PATH"
+CONCEPT_PACK_PATH="$(cd "$PROJECT_ROOT" && cd "$CONCEPT_PACK_PATH" 2>/dev/null && pwd)" || CONCEPT_PACK_PATH="$PROJECT_ROOT/$CONCEPT_PACK_PATH"
+BOXWATCHER_PATH="$(cd "$PROJECT_ROOT" && cd "$BOXWATCHER_PATH" 2>/dev/null && pwd)" || BOXWATCHER_PATH="$PROJECT_ROOT/$BOXWATCHER_PATH"
 
 # Export for use in other scripts
 export BOXESANDARROWS_PATH

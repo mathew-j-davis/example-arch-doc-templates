@@ -4,15 +4,16 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # Load tool paths from config
-source "$SCRIPT_DIR/load-tool-paths.sh"
+source "$PROJECT_ROOT/lib/load-tool-paths.sh"
 
 # Ensure output directory exists
-mkdir -p "$SCRIPT_DIR/output-powerpoint"
+mkdir -p "$PROJECT_ROOT/output-powerpoint"
 
 # Call concept_pack's build-presentation.sh with our parameters
 "$CONCEPT_PACK_PATH/build-presentation.sh" \
-  "$SCRIPT_DIR/example-concept-pack.md" \
-  "$SCRIPT_DIR/output-powerpoint" \
-  "$SCRIPT_DIR/presentation-config.yaml"
+  "$PROJECT_ROOT/content/example-concept-pack.md" \
+  "$PROJECT_ROOT/output-powerpoint" \
+  "$PROJECT_ROOT/config/presentation-config.yaml"

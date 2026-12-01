@@ -1,161 +1,187 @@
-# Example Concept Pack
+# Example Architecture Template
 
-Complete working example of the concept pack system - from YAML architecture diagrams to PowerPoint presentations.
+Complete starter template for creating architecture diagrams and PowerPoint presentations using the concept pack system.
 
-## What's Included
+## 🚀 Quick Start
 
-This example demonstrates:
-
-1. **Table-based architecture diagrams** - Clean YAML definition
-2. **BoxWatcher integration** - Auto-rebuild and serve diagrams
-3. **PNG generation** - High-quality exports for presentations
-4. **PowerPoint generation** - From markdown to slides
-
-## Quick Start
-
-### 1. Generate the diagram
+**Generate your first diagram and presentation in 2 commands:**
 
 ```bash
-chmod +x generate-diagram.sh
-./generate-diagram.sh
+# 1. Generate diagram
+./scripts/generate-diagram.sh
+
+# 2. Generate everything (diagram + PowerPoint + sensitivity label)
+./scripts/build-all.sh
 ```
 
-This will create:
-- `output/architecture.svg` - Scalable vector diagram
-- `output/architecture.png` - High-res PNG for PowerPoint
+**Result:**
+- `output/architecture.svg` - Your architecture diagram
+- `output/architecture.png` - PNG for presentations
+- `output-powerpoint/example-concept-pack.pptx` - Full PowerPoint with OFFICIAL sensitivity label
 
-### 2. View the diagram
+📖 **New user?** Start with [QUICKSTART.md](QUICKSTART.md) for a 5-minute guide.
 
-Open `output/architecture.svg` in a browser or:
+## 📁 Project Structure
+
+```
+example_architecture_template/
+├── README.md                      # 👈 You are here
+├── QUICKSTART.md                  # 5-minute getting started guide
+│
+├── scripts/                       # 🔧 Generation scripts
+│   ├── generate-diagram.sh        # Generate architecture diagram
+│   ├── generate-presentation.sh   # Generate PowerPoint
+│   ├── build-all.sh              # Generate everything
+│   └── watch.sh                  # Watch mode with live-reload
+│
+├── config/                        # ⚙️ Configuration files
+│   ├── diagram-tools.config.yaml  # Tool paths (boxesandarrows, concept_pack, etc.)
+│   ├── presentation-config.yaml   # PowerPoint template and settings
+│   └── boxwatcher.config.json    # Build automation config
+│
+├── content/                       # ✏️ Edit your content here
+│   └── example-concept-pack.md   # Presentation content (markdown)
+│
+├── diagram-definitions/           # 📐 Edit your diagrams here
+│   ├── example-architecture.yaml  # Architecture diagram definition
+│   ├── builds.csv                # Build configuration
+│   ├── png-config.json           # PNG export settings
+│   └── diagram-config.yaml       # Diagram styling (optional)
+│
+├── docs/                          # 📚 Detailed documentation
+│   ├── ARCHITECTURE.md           # Design principles & clean separation
+│   ├── CONFIGURATION.md          # Configuration guide
+│   └── ICON-USAGE.md             # Icon library guide
+│
+├── powerpoint-template/           # 📊 PowerPoint template
+│   └── clean_template.pptx       # Clean template (no branding)
+│
+├── icons/                         # 🎨 Icon library
+├── lib/                           # 🔨 Helper libraries
+├── output/                        # 📤 Generated diagrams (SVG, PNG)
+└── output-powerpoint/             # 📤 Generated presentations
+```
+
+## 🎯 What to Edit
+
+### For Your First Project
+
+1. **Edit diagram** → `diagram-definitions/example-architecture.yaml`
+   - Change labels, add layers, modify components
+   
+2. **Edit presentation** → `content/example-concept-pack.md`
+   - Change title, content, add slides
+
+3. **Generate** → `./scripts/build-all.sh`
+
+### Configuration
+
+**Tool Paths:**
+Edit `config/diagram-tools.config.yaml` to point to your tool installations:
+```yaml
+boxesandarrows_path: ../boxesandarrows
+concept_pack_path: ../concept_pack
+boxwatcher_path: ../boxwatcher
+```
+
+**PowerPoint Settings:**
+Edit `config/presentation-config.yaml` for:
+- Template selection
+- Data classification level
+- Slide type mappings
+
+## 📊 Generating PowerPoint
+
+### Complete Workflow
 
 ```bash
-# Set up boxwatcher (first time only)
-chmod +x setup-boxwatcher.sh
-./setup-boxwatcher.sh
-npm install
+# Step 1: Generate presentation
+python3 ../concept_pack/generate-concept-pack-v4-dynamic-fixed.py \
+  content/example-concept-pack.md \
+  output-powerpoint/presentation.pptx \
+  config/presentation-config.yaml
 
-# Install global tools
-npm install -g nodemon live-server
-
-# Start watch mode with live-reload
-./watch-and-serve.sh
+# Step 2: Add Microsoft sensitivity label
+python3 ../concept_pack/add_sensitivity_label.py \
+  output-powerpoint/presentation.pptx \
+  output-powerpoint/presentation.pptx \
+  official
 ```
 
-Then edit `diagram-definitions/example-architecture.yaml` and see changes instantly!
+**Or use the wrapper script:**
+```bash
+./scripts/generate-presentation.sh
+```
 
-### 3. Generate PowerPoint
+### Sensitivity Labels
 
-**Using ai-roadmap's system:**
+The system supports Microsoft Information Protection sensitivity labels:
+- `unofficial` - UNOFFICIAL classification
+- `official` - OFFICIAL classification (default)
+- `official-sensitive` - OFFICIAL: Sensitive classification
+
+Configured in `config/presentation-config.yaml`:
+```yaml
+data-classification: official
+```
+
+## 🔄 Development Workflow
+
+**Watch Mode** - See changes instantly:
 
 ```bash
-# From ai-roadmap directory
-cd ../ai-roadmap
-node build-presentation.js ../example_concept_pack/example-concept-pack.md
+# Start watch mode
+./scripts/watch.sh
+
+# Edit files in another terminal
+# → Browser auto-refreshes at http://localhost:8080
 ```
 
-This creates `output-powerpoint/example-concept-pack.pptx` with:
-- Title slides
-- Content slides
-- Architecture diagram (slide 3)
-- Professional formatting
+## 📐 Architecture Diagrams
 
-## File Structure
+### Table-Based Layout
 
-```
-example_concept_pack/
-├── README.md                           # This file
-├── example-concept-pack.md            # Markdown source for presentation
-├── generate-diagram.sh                # Quick diagram generation
-├── setup-boxwatcher.sh                # One-time boxwatcher setup
-├── boxwatcher.config.json             # BoxWatcher configuration
-│
-├── diagram-definitions/
-│   ├── example-architecture.yaml      # Table-based architecture
-│   ├── builds.csv                     # BoxWatcher builds
-│   └── png-config.json               # PNG generation settings
-│
-├── output/
-│   ├── architecture.svg              # Generated diagram
-│   └── architecture.png              # PNG export
-│
-└── assets/                           # Any additional assets
-```
-
-## Customizing the Architecture
-
-Edit `diagram-definitions/example-architecture.yaml`:
+Diagrams use a **table-based approach** - no manual positioning needed:
 
 ```yaml
 table:
-  width: 46.6
-  height: 40.0
   rows:
-    - height: auto
-      columns:
-        # Left sidebar
-        - width: 8.0
-          cells_stack:
+    - columns:
+        - cells_stack:          # Vertical stack
             - label: "USERS"
-              type: header
-            - label: "Your users..."
-              
-        # Center layers
-        - width: 30.2
-          table:
+            - label: "Customers"
+        - table:                # Nested table
             rows:
-              - height: auto
-                columns:
-                  - width: 8.0
-                    cell:
-                      label: "LAYER NAME"
-                      type: header
-                  - width: 22.0
-                    table:
-                      rows:
-                        - height: auto
-                          columns:
-                            - cell:
-                                label: "Component 1"
-                            - cell:
-                                label: "Component 2"
+              - columns:
+                  - cell: {label: "Web UI"}
+                  - cell: {label: "Mobile"}
 ```
 
-### Key concepts:
+The system automatically:
+- Calculates positions
+- Handles spacing
+- Nests unlimited levels
+- Applies consistent styling
 
-**`cells_stack`** - Simple vertical stack:
+### Customization
+
+**Colors & Styling:**
+Edit `diagram-definitions/diagram-config.yaml` (optional):
 ```yaml
-cells_stack:
-  - label: "Header"
-    type: header
-    height: 2.0
-  - label: "Item 1"
-    height: auto
-  - label: "Item 2"
-    height: auto
+colors:
+  box:
+    edge: '1F6FA8'    # Border color
+    fill: 'E8F4F8'    # Fill color
 ```
 
-**`table`** - Nested rows and columns for 2D layouts:
-```yaml
-table:
-  rows:
-    - height: auto
-      columns:
-        - width: 8.0
-          cell: { label: "Label" }
-        - width: auto
-          table:
-            rows: [...]  # More nesting
-```
+**Icons:**
+See `docs/ICON-USAGE.md` for adding icons to diagram cells.
 
-**Types for styling:**
-- `header` - Blue header style
-- `foundation` - Light blue
-- `cross_cutting` - Blue bar
-- (default) - Standard box
+## 🎨 PowerPoint Content
 
-## Customizing the Presentation
+### Markdown Format
 
-Edit `example-concept-pack.md`:
+Edit `content/example-concept-pack.md`:
 
 ```markdown
 # Your Title
@@ -163,161 +189,81 @@ slide-type:: title-slide
 title:: Your Presentation
 subtitle:: Your Subtitle
 author:: Your Name
-date:: 2024-11-27
+date:: 2024-12-01
 data-classification:: Official
 
 ---
 
 # Content Slide
-slide-type:: content-slide
+slide-type:: text-slide
 title:: Slide Title
 
-Your content here...
+text::
+Your content here with **bold** and *italic* formatting.
+
+- Bullet points
+- Support markdown
+::end
 
 ---
 
-# Architecture Diagram
+# Image Slide
 slide-type:: image-slide
-title:: System Architecture
+title:: Architecture
 image:: output/architecture.png
-
----
+image-width:: 9.5
 ```
 
-### Slide types:
-- `title-slide` - Title/cover slide
-- `content-slide` - Text content with bullets
-- `image-slide` - Full-size image with title
+**Supported slide types:**
+- `title-slide` - Title/cover
+- `text-slide` - Text with bullets
+- `image-slide` - Full-width image
+- `executive-summary` - Executive summary format
+- `section-slide` - Section divider
 
-### Title slide metadata fields:
-- `title::` - Main presentation title
-- `subtitle::` - Subtitle or description
-- `author::` - Author name
-- `date::` - Presentation date
-- `data-classification::` - Data classification marking
+## 📚 Documentation
 
-**Data classification values:**
-- `Official` - Standard government business information
-- `Official: Sensitive` - Sensitive government information
-- `Protected` - Personal privacy or commercial information
-- `Secret` - National security classified information
+- **[QUICKSTART.md](QUICKSTART.md)** - 5-minute quick start
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** - Design principles and clean separation
+- **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** - Configuration guide
+- **[docs/ICON-USAGE.md](docs/ICON-USAGE.md)** - Icon library usage
 
-The data-classification field appears in the bottom right corner of the title slide in small gray text.
+## 🔧 Troubleshooting
 
-## BoxWatcher Commands
-
-Once set up with `./setup-boxwatcher.sh`:
-
-**Build once:**
+**"python3: command not found"**
 ```bash
-node build-all.js
+brew install python3  # macOS
 ```
 
-**Watch mode:**
+**"PNG not generated"**
 ```bash
-./watch-and-serve.sh
+npm install  # Install Node dependencies for PNG generation
 ```
 
-**Just serve (no watch):**
-```bash
-live-server output --port=8080
-```
+**"Tool not found"**
+Check tool paths in `config/diagram-tools.config.yaml`
 
-## Dependencies
+**"Sensitivity label not working"**
+Ensure `../concept_pack/sensitivity-labels.yaml` exists with your organization's label GUIDs. See `../concept_pack/README.md` for setup.
 
-### Required
-- Node.js (for boxesandarrows)
-- Python 3 (for table-to-diagram)
+## 🎓 Examples
 
-### For PNG generation
-PNG generation uses BoxWatcher's existing logic (no ImageMagick needed):
-```bash
-npm install  # Installs sharp and @resvg/resvg-js
-```
+This template includes:
+- ✅ Working architecture diagram
+- ✅ Multi-slide PowerPoint example
+- ✅ Icon usage examples
+- ✅ Sensitivity label integration
+- ✅ Build automation
 
-That's it! No copying of tool files needed.
+Customize the example files to create your own presentations!
 
-### For watch mode (optional)
-```bash
-npm install -g nodemon live-server
-```
+## 🔗 Related Projects
 
-### For PNG generation in Node (alternative to ImageMagick)
-```bash
-npm install
-# Installs sharp and @resvg/resvg-js
-```
+This template integrates:
+- [boxesandarrows](https://github.com/mathew-j-davis/boxesandarrows) - SVG diagram renderer
+- [concept_pack](https://github.com/mathew-j-davis/concept_pack) - PowerPoint generator
+- [boxwatcher](https://github.com/mathew-j-davis/boxwatcher) - Build automation
 
-## Troubleshooting
+## 📝 License
 
-### "Command not found: python3"
-Make sure Python 3 is installed:
-```bash
-python3 --version
-```
-
-### "table-to-diagram.py not found"
-Make sure you're running from the example_concept_pack directory and that ../concept_pack exists.
-
-### "boxesandarrows not found"
-Check that ../boxesandarrows exists, or update the path in `boxwatcher.config.json`.
-
-### PNG not generating
-Run setup and install dependencies:
-```bash
-./setup-boxwatcher.sh   # Copy BoxWatcher tools
-npm install             # Install sharp and @resvg/resvg-js
-./generate-diagram.sh   # Regenerate
-```
-
-No ImageMagick needed - uses BoxWatcher's existing PNG generation logic!
-
-### PowerPoint not generating
-You need the presentation builder from ai-roadmap. See the ai-roadmap README for setup.
-
-## Tips
-
-1. **Start simple** - Copy this example, customize the labels
-2. **Use auto heights** - Let the system calculate proportions
-3. **Fixed widths** - Sidebars work best with fixed widths (8.0cm)
-4. **Center flexibility** - Use auto widths for center content
-5. **Test iteratively** - Use watch mode to see changes live
-
-## Example Architectures
-
-### Microservices
-```yaml
-# Users | Presentation | API Gateway | External
-#       | Services     | Service Mesh |
-#       | Data         | Message Queue |
-```
-
-### Three-tier
-```yaml
-# Users | Frontend | External
-#       | Backend  |
-#       | Database |
-```
-
-### Event-driven
-```yaml
-# Producers | Event Bus | Consumers | External
-#           | Storage   | Analytics |
-```
-
-Just copy the structure and customize the labels!
-
-## Related Documentation
-
-- **concept_pack/** - Table diagram generator
-- **boxwatcher/** - Diagram build system
-- **ai-roadmap/** - PowerPoint generation
-- **boxesandarrows/** - Core SVG rendering
-
-## License
-
-MIT
-
-## Questions?
-
-This is an example project. Customize it for your needs!
+This template is a starting point for your projects. Customize freely!
