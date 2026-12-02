@@ -57,9 +57,18 @@ decision-requested-text-color:: FFFFFF
 
 ---
 
+# Sample Image
+slide-type:: image-slide
+title:: Sample Image with sizing from template
+category:: Sample Image
+image:: assets/star.png
+
+
+---
+
 # System Architecture
 slide-type:: image-slide
-title:: Conceptual Architecture
+title:: Conceptual Architecture with size from content
 category:: Architecture
 image:: output/architecture.png
 image-width:: 9.5
@@ -163,6 +172,8 @@ See the README for detailed instructions.
 # Technology Stack
 
 slide-type:: table
+title:: Technology Stack
+category:: Technical Stack
 table-style:: technology-stack
 
 | Capability | Layer | Technology | Status | Notes |
