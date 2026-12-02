@@ -1,234 +1,260 @@
 # Example Architecture Template
 
-Complete starter template for creating architecture diagrams and PowerPoint presentations using the concept pack system.
+Starter template for creating architecture diagrams and PowerPoint presentations from YAML and Markdown.
 
-## 🚀 Quick Start
+## Quick Start
 
-**Generate your first diagram and presentation in 2 commands:**
+**Generate your first diagram and presentation:**
 
 ```bash
-# 1. Generate diagram
-./scripts/generate-diagram.sh
-
-# 2. Generate everything (diagram + PowerPoint + sensitivity label)
+# Generate diagram + PowerPoint
 ./scripts/build-all.sh
 ```
 
 **Result:**
-- `output/architecture.svg` - Your architecture diagram
-- `output/architecture.png` - PNG for presentations
-- `output-powerpoint/example-concept-pack.pptx` - Full PowerPoint with OFFICIAL sensitivity label
+- `output/architecture.svg` - Architecture diagram (SVG)
+- `output/architecture.png` - PNG export for presentations
+- `output-powerpoint/example-concept-pack.pptx` - Complete PowerPoint presentation
 
-📖 **New user?** Start with [QUICKSTART.md](QUICKSTART.md) for a 5-minute guide.
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 example_architecture_template/
-├── README.md                      # 👈 You are here
-├── QUICKSTART.md                  # 5-minute getting started guide
-│
-├── scripts/                       # 🔧 Generation scripts
+├── scripts/                       # Generation scripts
 │   ├── generate-diagram.sh        # Generate architecture diagram
 │   ├── generate-presentation.sh   # Generate PowerPoint
 │   ├── build-all.sh              # Generate everything
-│   └── watch.sh                  # Watch mode with live-reload
+│   └── watch.sh                  # Watch mode (auto-rebuild)
 │
-├── config/                        # ⚙️ Configuration files
-│   ├── diagram-tools.config.yaml  # Tool paths (boxesandarrows, concept_pack, etc.)
-│   ├── presentation-config.yaml   # PowerPoint template and settings
-│   └── boxwatcher.config.json    # Build automation config
+├── config/                        # Configuration files
+│   ├── diagram-tools.config.yaml  # Tool paths
+│   ├── presentation-config.yaml   # PowerPoint settings
+│   └── boxwatcher.config.json    # Build automation
 │
-├── content/                       # ✏️ Edit your content here
-│   └── example-concept-pack.md   # Presentation content (markdown)
-│
-├── diagram-definitions/           # 📐 Edit your diagrams here
-│   ├── example-architecture.yaml  # Architecture diagram definition
+├── diagram-definitions/           # Edit your diagrams here
+│   ├── example-architecture.yaml  # Architecture definition
 │   ├── builds.csv                # Build configuration
-│   ├── png-config.json           # PNG export settings
-│   └── diagram-config.yaml       # Diagram styling (optional)
+│   └── png-config.json           # PNG export settings
 │
-├── docs/                          # 📚 Detailed documentation
-│   ├── ARCHITECTURE.md           # Design principles & clean separation
-│   ├── CONFIGURATION.md          # Configuration guide
-│   └── ICON-USAGE.md             # Icon library guide
+├── content/                       # Edit your presentation here
+│   └── example-concept-pack.md   # Presentation content (Markdown)
 │
-├── powerpoint-template/           # 📊 PowerPoint template
-│   └── clean_template.pptx       # Clean template (no branding)
+├── powerpoint-template/           # PowerPoint template
+│   └── generic_template.pptx     # Clean template (no branding)
 │
-├── icons/                         # 🎨 Icon library
-├── lib/                           # 🔨 Helper libraries
-├── output/                        # 📤 Generated diagrams (SVG, PNG)
-└── output-powerpoint/             # 📤 Generated presentations
+├── icons/                         # Icon library
+├── output/                        # Generated diagrams
+└── output-powerpoint/             # Generated presentations
 ```
 
-## 🎯 What to Edit
+## Creating Your First Project
 
-### For Your First Project
+### 1. Edit the Diagram
 
-1. **Edit diagram** → `diagram-definitions/example-architecture.yaml`
-   - Change labels, add layers, modify components
-   
-2. **Edit presentation** → `content/example-concept-pack.md`
-   - Change title, content, add slides
+Edit `diagram-definitions/example-architecture.yaml`:
 
-3. **Generate** → `./scripts/build-all.sh`
+```yaml
+table:
+  rows:
+    - columns:
+        - cell: {label: "Users"}
+        - cell: {label: "Web UI"}
+    - columns:
+        - cell: {label: "API Gateway"}
+    - columns:
+        - cell: {label: "Database"}
+```
 
-### Configuration
+**Table-based layout** - No manual positioning needed:
+- Define rows and columns
+- System calculates positions automatically
+- Supports nested tables for complex layouts
 
-**Tool Paths:**
-Edit `config/diagram-tools.config.yaml` to point to your tool installations:
+### 2. Edit the Presentation
+
+Edit `content/example-concept-pack.md`:
+
+```markdown
+# Architecture Overview
+slide-type:: title-slide
+title:: My System Architecture
+subtitle:: Enterprise Platform
+author:: Your Name
+date:: 2024-12-02
+
+---
+
+# System Overview
+slide-type:: text-slide
+title:: Key Components
+category:: Overview
+
+text::
+## Presentation Layer
+- Web UI for browser access
+- Mobile App for iOS/Android
+
+## Business Logic
+- API Gateway for routing
+- Microservices architecture
+::end
+
+---
+
+# Architecture Diagram
+slide-type:: image-slide
+title:: System Architecture
+category:: Technical
+image:: output/architecture.png
+```
+
+### 3. Generate
+
+```bash
+./scripts/build-all.sh
+```
+
+Opens the generated PowerPoint automatically.
+
+## Slide Types
+
+The presentation generator supports these slide types:
+
+- `title-slide` - Cover/title page
+- `text-slide` - Text content with bullets
+- `image-slide` - Full-width image
+- `table` - Data tables with styling
+- `executive-summary` - Executive summary format
+- `section-slide` - Section divider
+
+## Image Sizing
+
+Control image size in your markdown:
+
+```markdown
+# My Diagram
+slide-type:: image-slide
+title:: Architecture
+image:: output/architecture.png
+image-width:: 9.5          # Optional: manual width in inches
+```
+
+**Without `image-width`:** Image is sized to fit a `{{image}}` placeholder rectangle in the template (recommended).
+
+**With `image-width`:** Overrides placeholder bounds (useful for specific requirements).
+
+## Sensitivity Labels
+
+Add Microsoft Information Protection labels to generated PowerPoint files.
+
+Configure in `config/presentation-config.yaml`:
+
+```yaml
+data-classification: official
+```
+
+Options:
+- `unofficial` - UNOFFICIAL classification
+- `official` - OFFICIAL classification (default)
+- `official-sensitive` - OFFICIAL: Sensitive classification
+
+**Setup:** Requires `../concept_pack/sensitivity-labels.yaml` with your organization's label GUIDs. See `../concept_pack/sensitivity-labels.example.yaml` for format.
+
+## Development Workflow
+
+### Watch Mode
+
+Auto-rebuild on file changes:
+
+```bash
+./scripts/watch.sh
+```
+
+Edit YAML or Markdown files → browser auto-refreshes at http://localhost:8080.
+
+### Individual Commands
+
+```bash
+# Just the diagram
+./scripts/generate-diagram.sh
+
+# Just the PowerPoint
+./scripts/generate-presentation.sh
+
+# Everything
+./scripts/build-all.sh
+```
+
+## Configuration
+
+### Tool Paths
+
+Edit `config/diagram-tools.config.yaml` to point to tool installations:
+
 ```yaml
 boxesandarrows_path: ../boxesandarrows
 concept_pack_path: ../concept_pack
 boxwatcher_path: ../boxwatcher
 ```
 
-**PowerPoint Settings:**
-Edit `config/presentation-config.yaml` for:
-- Template selection
-- Data classification level
-- Slide type mappings
+### PowerPoint Template
 
-## 📊 Generating PowerPoint
+The template (`powerpoint-template/generic_template.pptx`) has:
+- Clean professional design
+- No organization branding
+- 9 slide layouts
+- Fully editable
 
-### Complete Workflow
+**Customization:** Open in PowerPoint → View → Slide Master → edit colors/fonts/layouts.
 
-```bash
-# Step 1: Generate presentation
-python3 ../concept_pack/generate-concept-pack-v4-dynamic-fixed.py \
-  content/example-concept-pack.md \
-  output-powerpoint/presentation.pptx \
-  config/presentation-config.yaml
+### Slide Mappings
 
-# Step 2: Add Microsoft sensitivity label
-python3 ../concept_pack/add_sensitivity_label.py \
-  output-powerpoint/presentation.pptx \
-  output-powerpoint/presentation.pptx \
-  official
-```
-
-**Or use the wrapper script:**
-```bash
-./scripts/generate-presentation.sh
-```
-
-### Sensitivity Labels
-
-The system supports Microsoft Information Protection sensitivity labels:
-- `unofficial` - UNOFFICIAL classification
-- `official` - OFFICIAL classification (default)
-- `official-sensitive` - OFFICIAL: Sensitive classification
-
-Configured in `config/presentation-config.yaml`:
-```yaml
-data-classification: official
-```
-
-## 🔄 Development Workflow
-
-**Watch Mode** - See changes instantly:
-
-```bash
-# Start watch mode
-./scripts/watch.sh
-
-# Edit files in another terminal
-# → Browser auto-refreshes at http://localhost:8080
-```
-
-## 📐 Architecture Diagrams
-
-### Table-Based Layout
-
-Diagrams use a **table-based approach** - no manual positioning needed:
+Edit `config/presentation-config.yaml` to map slide types to template slides:
 
 ```yaml
-table:
-  rows:
-    - columns:
-        - cells_stack:          # Vertical stack
-            - label: "USERS"
-            - label: "Customers"
-        - table:                # Nested table
-            rows:
-              - columns:
-                  - cell: {label: "Web UI"}
-                  - cell: {label: "Mobile"}
+slide_types:
+  title-slide: 1
+  executive-summary: 2
+  concept-slide: 3
+  table: 4
+  text-slide: 7
+  image-slide: 8
+  section-slide: 9
 ```
 
-The system automatically:
-- Calculates positions
-- Handles spacing
-- Nests unlimited levels
-- Applies consistent styling
+## Table Styling
 
-### Customization
+Style table cells by value. Edit `config/presentation-config.yaml`:
 
-**Colors & Styling:**
-Edit `diagram-definitions/diagram-config.yaml` (optional):
 ```yaml
-colors:
-  box:
-    edge: '1F6FA8'    # Border color
-    fill: 'E8F4F8'    # Fill color
+table_styles:
+  technology-stack:
+    Status:  # Column header name
+      style_by_value:
+        Reuse:
+          fill: "E4F3F1"
+          text_color: "000000"
+        New:
+          fill: "E7EFF6"
+          text_color: "000000"
 ```
 
-**Icons:**
-See `docs/ICON-USAGE.md` for adding icons to diagram cells.
-
-## 🎨 PowerPoint Content
-
-### Markdown Format
-
-Edit `content/example-concept-pack.md`:
+Then use in markdown:
 
 ```markdown
-# Your Title
-slide-type:: title-slide
-title:: Your Presentation
-subtitle:: Your Subtitle
-author:: Your Name
-date:: 2024-12-01
-data-classification:: Official
+# Technology Stack
+slide-type:: table
+table-style:: technology-stack
 
----
-
-# Content Slide
-slide-type:: text-slide
-title:: Slide Title
-
-text::
-Your content here with **bold** and *italic* formatting.
-
-- Bullet points
-- Support markdown
-::end
-
----
-
-# Image Slide
-slide-type:: image-slide
-title:: Architecture
-image:: output/architecture.png
-image-width:: 9.5
+| Capability | Technology | Status |
+|------------|------------|--------|
+| Database   | PostgreSQL | Reuse  |
+| Cache      | Redis      | New    |
 ```
 
-**Supported slide types:**
-- `title-slide` - Title/cover
-- `text-slide` - Text with bullets
-- `image-slide` - Full-width image
-- `executive-summary` - Executive summary format
-- `section-slide` - Section divider
+Cells are automatically colored, and a legend is generated at the bottom of the slide.
 
-## 📚 Documentation
-
-- **[QUICKSTART.md](QUICKSTART.md)** - 5-minute quick start
-- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** - Design principles and clean separation
-- **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** - Configuration guide
-- **[docs/ICON-USAGE.md](docs/ICON-USAGE.md)** - Icon library usage
-
-## 🔧 Troubleshooting
+## Troubleshooting
 
 **"python3: command not found"**
 ```bash
@@ -237,33 +263,29 @@ brew install python3  # macOS
 
 **"PNG not generated"**
 ```bash
-npm install  # Install Node dependencies for PNG generation
+npm install  # Install Node dependencies
 ```
 
 **"Tool not found"**
-Check tool paths in `config/diagram-tools.config.yaml`
+Check paths in `config/diagram-tools.config.yaml` point to correct directories.
 
 **"Sensitivity label not working"**
-Ensure `../concept_pack/sensitivity-labels.yaml` exists with your organization's label GUIDs. See `../concept_pack/README.md` for setup.
+Ensure `../concept_pack/sensitivity-labels.yaml` exists with your organization's GUIDs.
 
-## 🎓 Examples
+## Documentation
 
-This template includes:
-- ✅ Working architecture diagram
-- ✅ Multi-slide PowerPoint example
-- ✅ Icon usage examples
-- ✅ Sensitivity label integration
-- ✅ Build automation
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** - System architecture and how it works
+- **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** - Detailed configuration guide
+- **[docs/ICON-USAGE.md](docs/ICON-USAGE.md)** - Adding icons to diagrams
 
-Customize the example files to create your own presentations!
+## Related Tools
 
-## 🔗 Related Projects
+- **boxesandarrows** - SVG diagram renderer (table-based layout)
+- **concept_pack** - PowerPoint generator from Markdown
+- **boxwatcher** - Build automation and file watching
 
-This template integrates:
-- [boxesandarrows](https://github.com/mathew-j-davis/boxesandarrows) - SVG diagram renderer
-- [concept_pack](https://github.com/mathew-j-davis/concept_pack) - PowerPoint generator
-- [boxwatcher](https://github.com/mathew-j-davis/boxwatcher) - Build automation
+This template provides a working example integrating all three tools.
 
-## 📝 License
+## License
 
 This template is a starting point for your projects. Customize freely!

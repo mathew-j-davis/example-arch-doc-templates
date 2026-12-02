@@ -1,63 +1,378 @@
-# Example Concept Pack - Architecture & Design Principles
+# System Architecture
 
-## Design Principle: Clean Separation
+This document explains how the diagram and presentation generation system works.
 
-This example demonstrates the **clean separation** between reusable tools and project-specific configuration:
+## Overview
 
-### Reusable Tools (Never Modified)
-- **../boxesandarrows/** - Core SVG rendering engine
-- **../boxwatcher/** - Build automation and watch system
-- **../concept_pack/table-to-diagram.py** - Table layout generator
-- **../ai-roadmap/** - Presentation builder
+The system has three main components:
 
-### Project-Specific (All in example_concept_pack/)
-- **Configuration files**
-- **Diagram definitions (YAML)**
-- **Markdown content**
-- **Generated outputs**
-- **Intermediate files**
-- **Local scripts**
+1. **Diagram Generation** - YAML → Positioned boxes → SVG diagram → PNG export
+2. **Presentation Generation** - Markdown → PowerPoint slides
+3. **Build Automation** - Watch files and auto-rebuild
 
-## Directory Structure
+## Diagram Generation Pipeline
 
-```
-example_concept_pack/              # THIS PROJECT
-├── boxwatcher.config.json         # Points to ../boxwatcher
-├── diagram-definitions/
-│   ├── example-architecture.yaml  # YOUR diagram definition
-│   ├── builds.csv                 # Build configuration
-│   ├── png-config.json           # PNG settings
-│   └── diagram-config.yaml       # Optional local config
-├── output/                        # Generated files
-│   ├── architecture.svg          # SVG output
-│   └── architecture.png          # PNG export
-├── generate-diagram.sh           # Local helper script
-├── build-all.sh                  # Local build script
-└── example-concept-pack.md       # Presentation content
+### Step 1: YAML Definition → Positioned Boxes
 
-../boxesandarrows/                 # SHARED TOOL (clean)
-../boxwatcher/                     # SHARED TOOL (clean)
-../concept_pack/                   # SHARED TOOL (clean)
-├── table-to-diagram.py           # Generator script
-└── conceptual-arch-config.yaml   # Default config (not modified)
+**Input:** `diagram-definitions/example-architecture.yaml`
+
+```yaml
+table:
+  rows:
+    - columns:
+        - cell: {label: "Users"}
+        - cell: {label: "Web UI"}
 ```
 
-## Configuration Strategy
+**Tool:** `concept_pack/table-to-diagram.py`
 
-### 1. Tool Location (boxwatcher.config.json)
+**Output:** `output/architecture-positioned.yaml`
+
+```yaml
+elements:
+  - type: box
+    position: {x: 100, y: 50}
+    size: {width: 200, height: 80}
+    label: "Users"
+```
+
+The layout engine:
+- Calculates positions for every cell
+- Handles nested tables recursively
+- Applies consistent spacing
+- No manual positioning required
+
+### Step 2: Positioned Boxes → SVG Diagram
+
+**Input:** `output/architecture-positioned.yaml`
+
+**Tool:** `boxesandarrows`
+
+**Output:** `output/architecture.svg`
+
+The SVG renderer:
+- Draws boxes at calculated positions
+- Applies styling (colors, borders, fonts)
+- Renders connections between boxes
+- Adds icons if specified
+- Creates publication-quality SVG
+
+### Step 3: SVG → PNG Export
+
+**Input:** `output/architecture.svg`
+
+**Tool:** ImageMagick (via Node.js wrapper)
+
+**Output:** `output/architecture.png`
+
+Configuration in `diagram-definitions/png-config.json`:
+
 ```json
 {
-  "boxesandarrows": {
-    "path": "../boxesandarrows"  // Where to find the tool
-  }
+  "width": 2400,
+  "density": 300
 }
 ```
 
-**Purpose:** Tell this project where the shared tools are
+High-resolution PNG suitable for PowerPoint presentations.
 
-**Strategy:** Relative paths from project root
+## Presentation Generation Pipeline
 
-### 2. Diagram Style (diagram-config.yaml - optional)
+### Step 1: Markdown → PowerPoint Slides
+
+**Input:** `content/example-concept-pack.md`
+
+```markdown
+# My Title
+slide-type:: title-slide
+title:: Presentation Title
+author:: Your Name
+
+---
+
+# Content
+slide-type:: text-slide
+title:: Slide Title
+text::
+Your content here
+::end
+```
+
+**Tool:** `concept_pack/generate-concept-pack-v4-dynamic-fixed.py`
+
+**Template:** `powerpoint-template/generic_template.pptx`
+
+**Output:** `output-powerpoint/example-concept-pack.pptx`
+
+The generator:
+1. Parses markdown into sections (separated by `---`)
+2. Extracts fields (title, author, text, image paths, etc.)
+3. Clones appropriate slide from template based on `slide-type`
+4. Populates placeholders with content
+5. Inserts images and tables
+6. Applies styling based on configuration
+
+### Step 2: Add Sensitivity Label (Optional)
+
+**Input:** Generated PowerPoint
+
+**Tool:** `concept_pack/add_sensitivity_label.py`
+
+**Output:** PowerPoint with Microsoft Information Protection metadata
+
+Adds XML properties to the PowerPoint file:
+- `MSIP_Label_{GUID}_Enabled = true`
+- `MSIP_Label_{GUID}_Method = Privileged`
+- Label-specific metadata
+
+Configuration in `config/presentation-config.yaml`:
+
+```yaml
+data-classification: official
+```
+
+Label GUIDs are organization-specific and stored in `../concept_pack/sensitivity-labels.yaml` (not committed to git).
+
+## Build Automation
+
+### File Watching
+
+**Tool:** `boxwatcher` + `nodemon` + `live-server`
+
+**Script:** `scripts/watch.sh`
+
+**How it works:**
+1. `nodemon` watches for file changes in:
+   - `diagram-definitions/*.yaml`
+   - `content/*.md`
+   - `config/*.yaml`
+
+2. On change, runs build script:
+   - Regenerates diagram (if YAML changed)
+   - Regenerates presentation (if Markdown changed)
+
+3. `live-server` serves `output/` at http://localhost:8080
+   - Auto-refreshes browser when files change
+
+### Build Configuration
+
+**File:** `config/boxwatcher.config.json`
+
+```json
+{
+  "watch": [
+    "diagram-definitions/**/*.yaml",
+    "content/**/*.md"
+  ],
+  "build_command": "./scripts/build-all.sh"
+}
+```
+
+## Design Principles
+
+### Clean Separation
+
+**Tool repositories** (never modified):
+- `../boxesandarrows/` - SVG rendering engine
+- `../concept_pack/` - PowerPoint generator
+- `../boxwatcher/` - Build automation
+
+**Project files** (customize these):
+- `diagram-definitions/` - Your diagrams
+- `content/` - Your presentations
+- `config/` - Your settings
+- `output/` - Generated files
+
+This separation allows:
+- Multiple projects using the same tools
+- Tool updates don't affect projects
+- Each project has its own config and content
+
+### Configuration Over Code
+
+All project-specific behavior is configured, not coded:
+
+- **Tool paths:** `config/diagram-tools.config.yaml`
+- **Slide mappings:** `config/presentation-config.yaml`
+- **Table styling:** `config/presentation-config.yaml`
+- **Build triggers:** `config/boxwatcher.config.json`
+
+No Python or JavaScript editing required for typical use.
+
+### Declarative Content
+
+Both diagrams and presentations use declarative formats:
+
+**Diagrams (YAML):** Describe what, not where
+```yaml
+table:
+  rows:
+    - columns:
+        - cell: {label: "Service A"}
+        - cell: {label: "Service B"}
+```
+
+**Presentations (Markdown):** Describe content, not layout
+```markdown
+# My Slide
+slide-type:: text-slide
+title:: Overview
+text:: Your content here
+```
+
+The tools handle positioning, styling, and rendering.
+
+## Image Sizing System
+
+### Placeholder-Based Sizing
+
+The PowerPoint template can contain a shape with text `{{image}}` on the image-slide layout.
+
+When the generator encounters an `image::` field:
+
+1. **Finds placeholder:** Searches for shapes containing `{{image}}` text
+2. **Reads bounds:** Gets placeholder width and height
+3. **Scales image:** Fits image within bounds, maintaining aspect ratio
+4. **Centers:** Positions image in center of placeholder area
+5. **Removes placeholder:** Deletes the `{{image}}` shape
+
+This allows the template designer to control default image sizing without code changes.
+
+### Manual Override
+
+Markdown can specify dimensions:
+
+```markdown
+image:: output/architecture.png
+image-width:: 9.5
+```
+
+Manual dimensions override placeholder bounds.
+
+## Table Styling System
+
+### Style Configuration
+
+Define styles in `config/presentation-config.yaml`:
+
+```yaml
+table_styles:
+  my-style-name:
+    ColumnName:
+      style_by_value:
+        ValueA:
+          fill: "E4F3F1"
+          text_color: "000000"
+        ValueB:
+          fill: "E7EFF6"
+```
+
+### Application in Markdown
+
+```markdown
+# My Table
+slide-type:: table
+table-style:: my-style-name
+
+| ColumnName | Other |
+|------------|-------|
+| ValueA     | ...   |
+| ValueB     | ...   |
+```
+
+### Rendering Process
+
+1. Generator parses markdown table
+2. Looks up `table-style` in config
+3. For each cell in styled column:
+   - Checks cell value against `style_by_value`
+   - Applies fill color and text color if match found
+4. Removes template placeholder rows (keeps only data rows)
+5. Generates legend/key at bottom of slide showing styled values
+
+The key is generated dynamically by:
+- Reading the actual table in the slide
+- Collecting unique values that have styles
+- Creating colored boxes with labels at the bottom
+
+## Tool Integration
+
+### Script Hierarchy
+
+```
+scripts/build-all.sh
+├── scripts/generate-diagram.sh
+│   └── concept_pack/table-to-diagram.py
+│   └── boxesandarrows (SVG render)
+│   └── Node.js PNG export
+└── scripts/generate-presentation.sh
+    └── concept_pack/generate-concept-pack-v4-dynamic-fixed.py
+    └── concept_pack/add_sensitivity_label.py
+```
+
+Each script:
+- Loads tool paths from `config/diagram-tools.config.yaml`
+- Uses absolute paths (no assumptions about current directory)
+- Logs progress to stdout
+- Returns non-zero exit code on error
+
+### Path Resolution
+
+The `lib/load-tool-paths.sh` helper loads configuration:
+
+```bash
+source lib/load-tool-paths.sh
+
+# Now available:
+# $BOXESANDARROWS_PATH
+# $CONCEPT_PACK_PATH
+# $BOXWATCHER_PATH
+```
+
+This allows consistent path resolution across all scripts.
+
+## Extension Points
+
+### Custom Slide Types
+
+1. Add slide layout to PowerPoint template
+2. Add mapping to `config/presentation-config.yaml`:
+   ```yaml
+   slide_types:
+     my-custom-slide: 10
+   ```
+3. Use in markdown:
+   ```markdown
+   # My Slide
+   slide-type:: my-custom-slide
+   ```
+
+### Custom Table Styles
+
+Add to `config/presentation-config.yaml`:
+
+```yaml
+table_styles:
+  my-new-style:
+    Status:
+      style_by_value:
+        # ... your styles
+```
+
+### Custom Icons
+
+Place SVG files in `icons/` and reference in diagram YAML:
+
+```yaml
+- cell:
+    label: "Service"
+    icon: "icons/my-icon.svg"
+```
+
+### Custom Colors
+
+Edit `diagram-definitions/diagram-config.yaml` (optional):
+
 ```yaml
 colors:
   box:
@@ -65,247 +380,25 @@ colors:
     fill: 'E8F4F8'
 ```
 
-**Purpose:** Override default styles for this project
+## Performance Considerations
 
-**Strategy:** Falls back to concept_pack defaults if not provided
+**Diagram generation:** Fast (~100ms)
+- Pure Python calculation
+- No external dependencies
 
-### 3. Build Configuration (builds.csv)
-```csv
-name,command,enabled
-architecture,<full command chain>,true
-```
+**SVG rendering:** Moderate (~500ms)
+- Depends on diagram complexity
+- Node.js overhead
 
-**Purpose:** Define what to build for this project
+**PNG export:** Slow (1-2s)
+- ImageMagick processing
+- High resolution output
 
-**Strategy:** Commands reference shared tools but execute in project context
+**PowerPoint generation:** Moderate (~1s)
+- Depends on number of slides
+- Image insertion is slowest part
 
-### 4. PNG Settings (png-config.json)
-```json
-{
-  "diagrams": {
-    "architecture": { "scale": 2 }
-  }
-}
-```
-
-**Purpose:** Per-diagram PNG export settings
-
-**Strategy:** Project-specific output requirements
-
-## Data Flow
-
-### Input (Your Edits)
-```
-diagram-definitions/example-architecture.yaml  # Edit this
-example-concept-pack.md                        # Edit this
-```
-
-### Processing (Uses Shared Tools)
-```
-example-architecture.yaml
-    ↓ [table-to-diagram.py from ../concept_pack]
-example-architecture-positioned.yaml  # Interim (stays here)
-    ↓ [../boxesandarrows]
-architecture.svg  # Output (stays here)
-    ↓ [PNG converter]
-architecture.png  # Output (stays here)
-```
-
-### Output (All Local)
-```
-output/architecture.svg
-output/architecture.png
-output-powerpoint/example-concept-pack.pptx
-diagram-definitions/example-architecture-positioned.yaml
-```
-
-## Why This Matters
-
-### For Reusable Tools
-✅ Clean - no project-specific clutter
-✅ Versioned separately
-✅ Can be updated without affecting projects
-✅ Single source of truth for logic
-
-### For Projects
-✅ Self-contained - all config and outputs here
-✅ Easy to version control (git add this folder)
-✅ Easy to share (copy this folder)
-✅ No risk of breaking shared tools
-
-### For Multiple Projects
-```
-boxes/
-├── boxesandarrows/           # Shared
-├── boxwatcher/               # Shared
-├── concept_pack/             # Shared
-├── example_concept_pack/     # Project 1
-├── my-system-architecture/   # Project 2
-├── customer-presentation/    # Project 3
-└── internal-docs/            # Project 4
-```
-
-Each project is independent but uses the same tools!
-
-## Copying This Example
-
-### To create a new project:
-
-```bash
-# 1. Copy the entire example folder
-cp -r example_concept_pack my-new-project
-
-# 2. Update the name in files
-# - package.json: change "name"
-# - example-concept-pack.md: rename file
-# - README.md: update title
-
-# 3. Customize content
-# - diagram-definitions/example-architecture.yaml
-# - your-presentation.md
-
-# 4. Build
-cd my-new-project
-./generate-diagram.sh
-```
-
-The shared tools don't need any changes!
-
-## Configuration Hierarchy
-
-### 1. Tool Defaults
-**Location:** In the tool itself (e.g., ../concept_pack/conceptual-arch-config.yaml)
-
-**Applies to:** All projects using the tool
-
-**When to change:** Never (unless you want to change the tool itself)
-
-### 2. Project Config
-**Location:** In your project (e.g., diagram-definitions/diagram-config.yaml)
-
-**Applies to:** Only this project
-
-**When to change:** When you want project-specific styling
-
-### 3. Build Config
-**Location:** builds.csv, png-config.json
-
-**Applies to:** Build process for this project
-
-**When to change:** When you want to change what gets built or how
-
-## Common Patterns
-
-### Pattern 1: Use Defaults
-```bash
-# No local config needed
-# Uses ../concept_pack/conceptual-arch-config.yaml
-./generate-diagram.sh
-```
-
-**Best for:** Most projects
-
-### Pattern 2: Override Colors
-```yaml
-# diagram-definitions/diagram-config.yaml
-colors:
-  box:
-    edge: 'FF6B6B'  # Red theme
-    fill: 'FFE5E5'
-```
-
-**Best for:** Branded presentations
-
-### Pattern 3: Multiple Diagrams
-```csv
-# builds.csv
-architecture,<command1>,true
-data-flow,<command2>,true
-deployment,<command3>,true
-```
-
-**Best for:** Complex documentation
-
-## Maintenance
-
-### Updating Shared Tools
-```bash
-# Update boxwatcher
-cd ../boxwatcher
-git pull
-
-# Update boxesandarrows
-cd ../boxesandarrows
-git pull
-```
-
-Your project continues to work - no changes needed!
-
-### Updating Project
-```bash
-# Change content
-vim diagram-definitions/example-architecture.yaml
-
-# Rebuild
-./generate-diagram.sh
-```
-
-Shared tools remain unchanged!
-
-## Version Control Best Practices
-
-### Commit to Project Repo
-```
-✅ diagram-definitions/*.yaml (source)
-✅ *.md (source)
-✅ *.sh (scripts)
-✅ *.json (config)
-✅ README.md (docs)
-❌ output/ (generated)
-❌ *-positioned.yaml (intermediate)
-❌ node_modules/ (dependencies)
-```
-
-### Commit to Tool Repos
-```
-✅ Core logic files
-✅ Default configs
-✅ Documentation
-✅ Examples (if part of tool)
-❌ Project-specific anything
-```
-
-## Extension Points
-
-### Want to customize colors?
-→ Create `diagram-definitions/diagram-config.yaml`
-
-### Want different output location?
-→ Update `boxwatcher.config.json` paths
-
-### Want multiple diagrams?
-→ Add rows to `builds.csv`
-
-### Want different PowerPoint theme?
-→ Customize in ai-roadmap (not here - affects all projects)
-
-### Want different table generator?
-→ Extend concept_pack (not here - new feature for all)
-
-## Philosophy
-
-**Tool repos:** Features and fixes that benefit everyone
-
-**Project repos:** Content and configuration specific to one use case
-
-**Result:** Maximum reusability + maximum flexibility
-
-## Questions?
-
-This architecture makes it easy to:
-1. Maintain tools independently
-2. Create new projects quickly
-3. Share projects without dependencies
-4. Upgrade tools without breaking projects
-
-It's the right way to organize a tool ecosystem!
+**Watch mode:** Efficient
+- Only rebuilds changed components
+- Diagram changes don't trigger PowerPoint rebuild
+- Markdown changes don't trigger diagram rebuild
