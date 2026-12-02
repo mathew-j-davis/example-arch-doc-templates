@@ -1,0 +1,9 @@
+name,label,shape,x,y,w,h,anchor
+web_app,Web Application,rectangle,0,5,15,6,northwest
+mobile_app,Mobile App,rectangle,25,5,15,6,northwest
+api_gateway,API Gateway,rectangle,0,15,15,6,northwest
+auth_service,Auth Service,rectangle,25,15,15,6,northwest
+business_logic,Business Logic,rectangle,50,15,15,6,northwest
+primary_db,Primary Database,rectangle,0,25,15,6,northwest
+cache,Cache Layer,rectangle,25,25,15,6,northwest
+document_store,Document Store,rectangle,50,25,15,6,northwest

@@ -1,0 +1,3 @@
+name,type,command,enabled
+example-concept-pack,powerpoint,"../concept_pack/build-presentation.sh document-definitions/example-concept-pack.md output config/presentation-config.yaml",true
+example-document,word,"pandoc document-definitions/example-document.md -o output/example-document.docx --resource-path=. --standalone",true

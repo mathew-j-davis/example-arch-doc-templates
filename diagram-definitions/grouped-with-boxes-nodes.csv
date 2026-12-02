@@ -1,0 +1,12 @@
+name,label,shape,x,y,w,h,anchor,css_class,fill_color,label_above
+group_presentation,Presentation,rectangle,0,0,70,12,northwest,group,#F5F5F5,Presentation
+group_application,Application,rectangle,0,15,70,12,northwest,group,#F5F5F5,Application
+group_data,Data,rectangle,0,30,70,12,northwest,group,#F5F5F5,Data
+web_ui,Web UI,rectangle,5,3,15,6,northwest,,#E8F4F8,
+mobile_app,Mobile App,rectangle,25,3,15,6,northwest,,#E8F4F8,
+api_gateway,API Gateway,rectangle,5,18,15,6,northwest,,#D4E8F0,
+auth_service,Auth Service,rectangle,25,18,15,6,northwest,,#D4E8F0,
+business_logic,Business Logic,rectangle,45,18,15,6,northwest,,#D4E8F0,
+postgresql,PostgreSQL,rectangle,5,33,15,6,northwest,,#C0D8E8,
+redis,Redis,rectangle,25,33,15,6,northwest,,#C0D8E8,
+mongodb,MongoDB,rectangle,45,33,15,6,northwest,,#C0D8E8,

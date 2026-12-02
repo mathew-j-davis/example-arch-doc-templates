@@ -1,0 +1,11 @@
+from,to,start_anchor,end_anchor,bb,arrow_end,label
+users,api_gateway,east,west,bb,arrowhead,
+api_gateway,user_svc,east,west,bb,arrowhead,
+api_gateway,order_svc,east,west,bb,arrowhead,
+api_gateway,payment_svc,east,west,bb,arrowhead,
+user_svc,user_db,east,west,bb,arrowhead,
+order_svc,order_db,east,west,bb,arrowhead,
+payment_svc,payment_db,east,west,bb,arrowhead,
+order_svc,message_queue,south,north,bb,arrowhead,publish
+payment_svc,message_queue,south,north,bb,arrowhead,publish
+notification_svc,message_queue,west,east,bb,arrowhead,subscribe

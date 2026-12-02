@@ -1,0 +1,11 @@
+name,label,shape,x,y,w,h,anchor,css_class,hide_label,label_above,fill_color
+users,"External\nUsers",rectangle,0,15,12,6,northwest,,,Clients,#FFE5E5
+api_gateway,"API\nGateway",rectangle,18,15,12,6,northwest,,,Gateway,#E8F4F8
+user_svc,"User\nService",rectangle,36,5,12,6,northwest,,,Services,#D4E8F0
+order_svc,"Order\nService",rectangle,36,13,12,6,northwest,,,Services,#D4E8F0
+payment_svc,"Payment\nService",rectangle,36,21,12,6,northwest,,,Services,#D4E8F0
+notification_svc,"Notification\nService",rectangle,36,29,12,6,northwest,,,Services,#D4E8F0
+user_db,"User\nDB",rectangle,54,5,10,6,northwest,,,Databases,#C0D8E8
+order_db,"Order\nDB",rectangle,54,13,10,6,northwest,,,Databases,#C0D8E8
+payment_db,"Payment\nDB",rectangle,54,21,10,6,northwest,,,Databases,#C0D8E8
+message_queue,"Message\nQueue",rectangle,54,29,10,6,northwest,,,Queue,#FFFACD

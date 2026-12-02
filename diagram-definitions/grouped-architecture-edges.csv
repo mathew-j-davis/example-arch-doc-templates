@@ -1,0 +1,8 @@
+from,to,start_anchor,end_anchor,bb,arrow_end,label
+web_ui,api_gateway,south,north,bb,arrowhead,HTTPS
+mobile_app,api_gateway,south,north,bb,arrowhead,HTTPS
+api_gateway,auth_service,east,west,bb,arrowhead,
+api_gateway,business_logic,east,west,bb,arrowhead,
+business_logic,postgresql,south,north,bb,arrowhead,
+business_logic,redis,south,north,bb,arrowhead,
+business_logic,mongodb,south,north,bb,arrowhead,

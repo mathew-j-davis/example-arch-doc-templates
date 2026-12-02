@@ -1,0 +1,5 @@
+from,to,start_anchor,end_anchor,bb,arrow_end
+users,frontend,east,west,bb,arrowhead
+frontend,api,east,west,bb,arrowhead
+api,services,east,west,bb,arrowhead
+services,database,east,west,bb,arrowhead

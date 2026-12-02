@@ -1,0 +1,6 @@
+name,label,shape,x,y,w,h,anchor
+frontend,Frontend,rectangle,60,0,15,8,northwest
+users,Users,rectangle,20,5,15,8,northwest
+api_gateway,API Gateway,rectangle,40,10,15,8,northwest
+services,Services,rectangle,80,15,15,8,northwest
+database,Database,rectangle,60,20,15,8,northwest

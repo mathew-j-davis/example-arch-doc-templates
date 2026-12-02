@@ -102,7 +102,7 @@ Your content here
 
 **Template:** `powerpoint-template/generic_template.pptx`
 
-**Output:** `output-powerpoint/example-concept-pack.pptx`
+**Output:** `output/example-concept-pack.pptx`
 
 The generator:
 1. Parses markdown into sections (separated by `---`)

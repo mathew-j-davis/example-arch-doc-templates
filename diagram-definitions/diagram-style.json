@@ -1,0 +1,48 @@
+{
+  "page": {
+    "background": "white",
+    "scale": {
+      "position": { "x": 20, "y": 20 },
+      "size": { "w": 20, "h": 20 }
+    }
+  },
+  "box": {
+    "edge": "#1F4A70",
+    "fill": "#E8F4F8",
+    "text": "#1F4A70",
+    "text_weight": "normal"
+  },
+  "label": {
+    "size": 14,
+    "font": "Arial",
+    "weight": "bold"
+  },
+  "edge": {
+    "color": "#1F4A70",
+    "width": 2,
+    "arrow_size": 8
+  },
+  "style": {
+    "group": {
+      "node": {
+        "object": {
+          "svg": {
+            "fill": "#F5F5F5",
+            "stroke": "#CCCCCC",
+            "stroke-width": 2,
+            "stroke-dasharray": "5,5",
+            "rx": 8,
+            "ry": 8
+          }
+        },
+        "label_above": {
+          "svg": {
+            "font-size": 16,
+            "font-weight": "bold",
+            "fill": "#666666"
+          }
+        }
+      }
+    }
+  }
+}

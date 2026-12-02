@@ -1,0 +1,28 @@
+{
+  "diagrams": {
+    "builds": "./diagram-definitions/builds.csv",
+    "output": "./output"
+  },
+  "documents": {
+    "builds": "./document-definitions/documents.csv",
+    "output": "./output"
+  },
+  "boxesandarrows": {
+    "path": "../boxesandarrows",
+    "command": "node ../boxesandarrows/src/index.js"
+  },
+  "paths": {
+    "definitions": "./diagram-definitions",
+    "output": "./output",
+    "builds": "./diagram-definitions/builds.csv"
+  },
+  "watch": {
+    "patterns": ["diagram-definitions", "document-definitions", "config"],
+    "extensions": ["yaml", "csv", "json", "md"],
+    "ignore": ["output", "node_modules"]
+  },
+  "serve": {
+    "port": 8080,
+    "open": "/index.html"
+  }
+}

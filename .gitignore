@@ -12,6 +12,8 @@ output-powerpoint/
 *.docx
 
 # Generated intermediate files
+# Note: *-positioned.yaml files are intermediates from table-to-diagram.py
+# (YAML table → positioned YAML → SVG pipeline)
 diagram-definitions/*-positioned.yaml
 
 # Cache files

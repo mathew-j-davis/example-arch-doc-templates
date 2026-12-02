@@ -1,0 +1,7 @@
+name,label,shape,x,y,w,h,anchor,css_class,hide_label,label_above,fill_color
+ ,,,,,,,,,,,
+users,"Users\n(Web & Mobile)",rectangle,0,10,15,8,northwest,,,Application Users,
+frontend,"Frontend\nLayer",rectangle,20,10,15,8,northwest,,,Presentation,
+api,"API\nGateway",rectangle,40,10,15,8,northwest,,,Integration,
+services,"Business\nServices",rectangle,60,10,15,8,northwest,,,Business Logic,
+database,"Database\n(PostgreSQL)",rectangle,80,10,15,8,northwest,,,Data Storage,
