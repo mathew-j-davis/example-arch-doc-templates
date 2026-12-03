@@ -98,7 +98,7 @@ Your content here
 ::end
 ```
 
-**Tool:** `concept_pack/generate-concept-pack-v4-dynamic-fixed.py`
+**Tool:** `concept_pack/generate-powerpoint.py`
 
 **Template:** `powerpoint-template/generic_template.pptx`
 
@@ -306,7 +306,7 @@ scripts/build-all.sh
 │   └── boxesandarrows (SVG render)
 │   └── Node.js PNG export
 └── scripts/generate-presentation.sh
-    └── concept_pack/generate-concept-pack-v4-dynamic-fixed.py
+    └── concept_pack/generate-powerpoint.py
     └── concept_pack/add_sensitivity_label.py
 ```
 
